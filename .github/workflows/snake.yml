@@ -1,0 +1,29 @@
+name: 草のアニメーションを作る
+
+on:
+  schedule:
+    - cron: "0 15 * * *" # 毎日0時(日本時間)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  snake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?color_snake=#050505&color_dots=#eee0cc,#b9c8d4,#4a7fb3,#1f63a3,#004b94
+            dist/snake-dark.svg?color_snake=#eee0cc&color_dots=#161b22,#12304f,#004b94,#4a7fb3,#b9c8d4
+      - uses: crazy-max/ghaction-github-pages@80cf0dddcbee30a0e5f9da6af0402c3aef8d1856 # v5.1.0
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
